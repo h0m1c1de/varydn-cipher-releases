@@ -33,9 +33,9 @@ tar -xzf "varydn-cipher-$VERSION-$TARGET.tar.gz"
 ```
 
 On macOS use `shasum -a 256 --check --ignore-missing SHA256SUMS`. The macOS
-builds are not notarized, so an archive downloaded with a browser is
-quarantined; download with `curl` as above, or clear the flag with
-`xattr -d com.apple.quarantine varydn-cipher`.
+binaries are signed with Varydn's Developer ID (team `3TJBXB572V`) and
+notarized by Apple, so Gatekeeper runs them however they were downloaded.
+`codesign -dv --verbose=2 varydn-cipher` shows the signature.
 
 ## Verify the signature
 
