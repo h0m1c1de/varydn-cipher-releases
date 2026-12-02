@@ -37,6 +37,21 @@ builds are not notarized, so an archive downloaded with a browser is
 quarantined; download with `curl` as above, or clear the flag with
 `xattr -d com.apple.quarantine varydn-cipher`.
 
+## Verify the signature
+
+`SHA256SUMS` is signed with [minisign](https://jedisct1.github.io/minisign/).
+A valid signature on it vouches for every archive it lists, so check it before
+trusting the checksums:
+
+```bash
+curl -fsSLO "$BASE/SHA256SUMS.minisig"
+minisign -Vm SHA256SUMS -P RWQoNofNB5FlfrV+CvCty6Tb61u9noo7EKGwBZxlkklLbVTHiVFQDddo
+```
+
+The public key is also in [`minisign.pub`](minisign.pub). The trusted comment
+names the release, so a valid signature from an older release cannot pass for
+a newer one.
+
 ## Scan
 
 ```bash
