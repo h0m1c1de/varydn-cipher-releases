@@ -4,7 +4,8 @@ The Varydn scanner. It finds hardcoded secrets, weak cryptography, missing
 encryption and quantum-vulnerable algorithms in a codebase. That includes the
 leaks generated apps tend to ship: OpenAI and Anthropic keys, Supabase service
 role keys, and server secrets given a `NEXT_PUBLIC_` or `VITE_` prefix that
-compiles them into the browser bundle.
+compiles them into the browser bundle, and passwords and keys left in a
+committed `.env` file or a database URL.
 
 Two profiles go further. `--profile fips` reports cryptography FIPS 140-3 does
 not approve, such as ChaCha20, bcrypt and libraries with no validated module.
@@ -29,7 +30,7 @@ Pick the archive for your platform from the
 | Windows x86-64 | `varydn-cipher-<version>-x86_64-pc-windows-gnu.zip` |
 
 ```bash
-VERSION=0.3.0
+VERSION=0.3.1
 TARGET=x86_64-unknown-linux-musl
 BASE=https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$VERSION
 curl -fsSLO "$BASE/varydn-cipher-$VERSION-$TARGET.tar.gz"
@@ -47,7 +48,7 @@ notarized by Apple, so Gatekeeper runs them however they were downloaded.
 On Windows, in PowerShell:
 
 ```powershell
-$Version = "0.3.0"
+$Version = "0.3.1"
 $Base = "https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$Version"
 Invoke-WebRequest "$Base/varydn-cipher-$Version-x86_64-pc-windows-gnu.zip" -OutFile varydn-cipher.zip
 (Get-FileHash varydn-cipher.zip -Algorithm SHA256).Hash   # compare with SHA256SUMS
