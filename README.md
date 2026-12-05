@@ -1,13 +1,19 @@
 # varydn-cipher
 
 The Varydn scanner. It finds hardcoded secrets, weak cryptography, missing
-encryption and quantum-vulnerable algorithms in a codebase, and with the CNSA
-profile it also reports what NSA's CNSA 2.0 retires for national security
+encryption and quantum-vulnerable algorithms in a codebase. That includes the
+leaks generated apps tend to ship: OpenAI and Anthropic keys, Supabase service
+role keys, and server secrets given a `NEXT_PUBLIC_` or `VITE_` prefix that
+compiles them into the browser bundle.
+
+Two profiles go further. `--profile fips` reports cryptography FIPS 140-3 does
+not approve, such as ChaCha20, bcrypt and libraries with no validated module.
+`--profile cnsa` reports what NSA's CNSA 2.0 retires for national security
 systems: AES-128, AES-192 and SHA-256.
 
-This repository holds release builds only. Each release has static binaries
-for macOS and Linux, a `SHA256SUMS` file and the licenses of the open source
-crates the binary includes.
+This repository holds release builds only. Each release has binaries for
+macOS, Linux and Windows, a signed `SHA256SUMS` file and the licenses of the
+open source crates the binary includes.
 
 ## Install
 
@@ -20,9 +26,10 @@ Pick the archive for your platform from the
 | macOS, Intel | `varydn-cipher-<version>-x86_64-apple-darwin.tar.gz` |
 | Linux x86-64 (static) | `varydn-cipher-<version>-x86_64-unknown-linux-musl.tar.gz` |
 | Linux arm64 (static) | `varydn-cipher-<version>-aarch64-unknown-linux-musl.tar.gz` |
+| Windows x86-64 | `varydn-cipher-<version>-x86_64-pc-windows-gnu.zip` |
 
 ```bash
-VERSION=0.2.0
+VERSION=0.3.0
 TARGET=x86_64-unknown-linux-musl
 BASE=https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$VERSION
 curl -fsSLO "$BASE/varydn-cipher-$VERSION-$TARGET.tar.gz"
@@ -36,6 +43,20 @@ On macOS use `shasum -a 256 --check --ignore-missing SHA256SUMS`. The macOS
 binaries are signed with Varydn's Developer ID (team `3TJBXB572V`) and
 notarized by Apple, so Gatekeeper runs them however they were downloaded.
 `codesign -dv --verbose=2 varydn-cipher` shows the signature.
+
+On Windows, in PowerShell:
+
+```powershell
+$Version = "0.3.0"
+$Base = "https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$Version"
+Invoke-WebRequest "$Base/varydn-cipher-$Version-x86_64-pc-windows-gnu.zip" -OutFile varydn-cipher.zip
+(Get-FileHash varydn-cipher.zip -Algorithm SHA256).Hash   # compare with SHA256SUMS
+Expand-Archive varydn-cipher.zip -DestinationPath .
+.\varydn-cipher-$Version-x86_64-pc-windows-gnu\varydn-cipher.exe --version
+```
+
+The Windows build is not Authenticode signed, so SmartScreen may ask before the
+first run. The minisign signature below covers it like every other archive.
 
 ## Verify the signature
 
@@ -56,12 +77,13 @@ a newer one.
 
 ```bash
 varydn-cipher scan --directory .
+varydn-cipher scan --profile fips --format json --output report.json
 varydn-cipher scan --profile cnsa --format json --output report.json
 varydn-cipher scan --fail-on high        # non-zero exit for CI
 ```
 
-`--profile cnsa` adds the CNSA 2.0 checks. `--format json` writes the report
-the Varydn console reads.
+`--profile fips` adds the FIPS 140-3 checks and `--profile cnsa` the CNSA 2.0
+checks. `--format json` writes the report the Varydn console reads.
 
 ## Upload to the console
 
