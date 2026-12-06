@@ -30,7 +30,7 @@ Pick the archive for your platform from the
 | Windows x86-64 | `varydn-cipher-<version>-x86_64-pc-windows-gnu.zip` |
 
 ```bash
-VERSION=0.3.1
+VERSION=0.4.0
 TARGET=x86_64-unknown-linux-musl
 BASE=https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$VERSION
 curl -fsSLO "$BASE/varydn-cipher-$VERSION-$TARGET.tar.gz"
@@ -48,7 +48,7 @@ notarized by Apple, so Gatekeeper runs them however they were downloaded.
 On Windows, in PowerShell:
 
 ```powershell
-$Version = "0.3.1"
+$Version = "0.4.0"
 $Base = "https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$Version"
 Invoke-WebRequest "$Base/varydn-cipher-$Version-x86_64-pc-windows-gnu.zip" -OutFile varydn-cipher.zip
 (Get-FileHash varydn-cipher.zip -Algorithm SHA256).Hash   # compare with SHA256SUMS
@@ -84,7 +84,26 @@ varydn-cipher scan --fail-on high        # non-zero exit for CI
 ```
 
 `--profile fips` adds the FIPS 140-3 checks and `--profile cnsa` the CNSA 2.0
-checks. `--format json` writes the report the Varydn console reads.
+checks. `--format json` writes the report the Varydn console reads, and
+`--format sarif` writes SARIF 2.1.0 for GitHub code scanning.
+
+In GitHub Actions, `--annotations github` marks each finding on its line in
+the pull request diff:
+
+```bash
+varydn-cipher scan --format json --output report.json --annotations github --fail-on high
+```
+
+## Fix
+
+```bash
+varydn-cipher fix > fixes.patch    # a unified diff to review and git apply
+varydn-cipher fix --write          # or change the files in place
+```
+
+Secret literals become environment lookups, RSA keys under 2048 bits become
+3072, and TLS minimums below 1.2 become 1.2. Rotate any secret it moves: the
+old value is still in the history.
 
 ## Upload to the console
 
@@ -95,7 +114,8 @@ JSON report:
 curl -fsS https://app.varydn.com/api/v1/scans \
   -H "Authorization: Bearer $VARYDN_TOKEN" \
   -H "Content-Type: application/json" \
-  --data-binary @report.json
+  --data-binary @report.json --output verdict.json
+jq -e '.policy.passed != false' verdict.json > /dev/null   # fail on the organization's CI policy
 ```
 
 The console tracks each finding across scans, keeps the algorithm inventory
