@@ -7,6 +7,11 @@ role keys, and server secrets given a `NEXT_PUBLIC_` or `VITE_` prefix that
 compiles them into the browser bundle, and passwords and keys left in a
 committed `.env` file or a database URL.
 
+It also checks Dockerfiles and Compose files: containers that run as root,
+`curl | sh` installs, secrets passed through `ARG` or `ENV`, unpinned base
+images, privileged containers and host namespaces. Findings are in the
+`container_hardening` category.
+
 Two profiles go further. `--profile fips` reports cryptography FIPS 140-3 does
 not approve, such as ChaCha20, bcrypt and libraries with no validated module.
 `--profile cnsa` reports what NSA's CNSA 2.0 retires for national security
@@ -30,7 +35,7 @@ Pick the archive for your platform from the
 | Windows x86-64 | `varydn-cipher-<version>-x86_64-pc-windows-gnu.zip` |
 
 ```bash
-VERSION=0.4.0
+VERSION=0.5.0
 TARGET=x86_64-unknown-linux-musl
 BASE=https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$VERSION
 curl -fsSLO "$BASE/varydn-cipher-$VERSION-$TARGET.tar.gz"
@@ -48,7 +53,7 @@ notarized by Apple, so Gatekeeper runs them however they were downloaded.
 On Windows, in PowerShell:
 
 ```powershell
-$Version = "0.4.0"
+$Version = "0.5.0"
 $Base = "https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$Version"
 Invoke-WebRequest "$Base/varydn-cipher-$Version-x86_64-pc-windows-gnu.zip" -OutFile varydn-cipher.zip
 (Get-FileHash varydn-cipher.zip -Algorithm SHA256).Hash   # compare with SHA256SUMS
