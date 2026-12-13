@@ -12,6 +12,11 @@ It also checks Dockerfiles and Compose files: containers that run as root,
 images, privileged containers and host namespaces. Findings are in the
 `container_hardening` category.
 
+Quantum-vulnerable findings name the elliptic curve where the line does:
+P-256, P-384, P-521, secp256k1, Ed25519, X25519, Brainpool and the rest, by
+their FIPS 186 or RFC 8032 names. The JSON report carries it as `curve`, and
+the console lists every curve an organization depends on.
+
 Two profiles go further. `--profile fips` reports cryptography FIPS 140-3 does
 not approve, such as ChaCha20, bcrypt and libraries with no validated module.
 `--profile cnsa` reports what NSA's CNSA 2.0 retires for national security
@@ -35,7 +40,7 @@ Pick the archive for your platform from the
 | Windows x86-64 | `varydn-cipher-<version>-x86_64-pc-windows-gnu.zip` |
 
 ```bash
-VERSION=0.5.0
+VERSION=0.6.0
 TARGET=x86_64-unknown-linux-musl
 BASE=https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$VERSION
 curl -fsSLO "$BASE/varydn-cipher-$VERSION-$TARGET.tar.gz"
@@ -53,7 +58,7 @@ notarized by Apple, so Gatekeeper runs them however they were downloaded.
 On Windows, in PowerShell:
 
 ```powershell
-$Version = "0.5.0"
+$Version = "0.6.0"
 $Base = "https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$Version"
 Invoke-WebRequest "$Base/varydn-cipher-$Version-x86_64-pc-windows-gnu.zip" -OutFile varydn-cipher.zip
 (Get-FileHash varydn-cipher.zip -Algorithm SHA256).Hash   # compare with SHA256SUMS
