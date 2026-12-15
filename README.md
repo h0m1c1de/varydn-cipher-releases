@@ -22,9 +22,20 @@ not approve, such as ChaCha20, bcrypt and libraries with no validated module.
 `--profile cnsa` reports what NSA's CNSA 2.0 retires for national security
 systems: AES-128, AES-192 and SHA-256.
 
+It hardens container builds: `harden` pins every base image by digest and
+drops root, or writes a distroless multi-stage Dockerfile, and `build` makes a
+reproducible image with an SBOM and provenance, refuses one that runs as root,
+and signs it with cosign.
+
+Each release also carries Varydn Cipher, the encryption libraries for Ruby and
+Node: AES-256-GCM under keys derived per purpose, tenant and version from a
+root your KMS holds, with self-describing ciphertext and rotation that does
+not break reads.
+
 This repository holds release builds only. Each release has binaries for
-macOS, Linux and Windows, a signed `SHA256SUMS` file and the licenses of the
-open source crates the binary includes.
+macOS, Linux and Windows, the Ruby gem and the npm package, a signed
+`SHA256SUMS` file and the licenses of the open source crates the binary
+includes.
 
 ## Install
 
@@ -38,9 +49,11 @@ Pick the archive for your platform from the
 | Linux x86-64 (static) | `varydn-cipher-<version>-x86_64-unknown-linux-musl.tar.gz` |
 | Linux arm64 (static) | `varydn-cipher-<version>-aarch64-unknown-linux-musl.tar.gz` |
 | Windows x86-64 | `varydn-cipher-<version>-x86_64-pc-windows-gnu.zip` |
+| Ruby gem | `varydn-cipher-<version>.gem` |
+| npm package | `varydn-cipher-<version>.tgz` |
 
 ```bash
-VERSION=0.6.0
+VERSION=0.7.0
 TARGET=x86_64-unknown-linux-musl
 BASE=https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$VERSION
 curl -fsSLO "$BASE/varydn-cipher-$VERSION-$TARGET.tar.gz"
@@ -58,7 +71,7 @@ notarized by Apple, so Gatekeeper runs them however they were downloaded.
 On Windows, in PowerShell:
 
 ```powershell
-$Version = "0.6.0"
+$Version = "0.7.0"
 $Base = "https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$Version"
 Invoke-WebRequest "$Base/varydn-cipher-$Version-x86_64-pc-windows-gnu.zip" -OutFile varydn-cipher.zip
 (Get-FileHash varydn-cipher.zip -Algorithm SHA256).Hash   # compare with SHA256SUMS
@@ -114,6 +127,49 @@ varydn-cipher fix --write          # or change the files in place
 Secret literals become environment lookups, RSA keys under 2048 bits become
 3072, and TLS minimums below 1.2 become 1.2. Rotate any secret it moves: the
 old value is still in the history.
+
+## Harden and build images
+
+```bash
+varydn-cipher harden                # a diff: base images pinned by digest, root dropped
+varydn-cipher harden --write        # or change the Dockerfile in place
+varydn-cipher harden --new          # write a distroless multi-stage Dockerfile (Go, Rust, Node, Python)
+```
+
+`build` needs docker with buildx, and cosign to sign. It refuses a Dockerfile
+that fails the container checks or has an unpinned base, stamps the image with
+the commit's time, attaches an SPDX SBOM and provenance, and refuses to sign or
+register an image that runs as root:
+
+```bash
+varydn-cipher build --tag ghcr.io/acme/payments:$GITHUB_SHA \
+  --sign-key env://COSIGN_PRIVATE_KEY --registration image.json --scan-id "$(jq -r .id verdict.json)"
+curl -fsS https://app.varydn.com/api/v1/images \
+  -H "Authorization: Bearer $VARYDN_TOKEN" -H "Content-Type: application/json" --data-binary @image.json
+```
+
+`--check-reproducible` builds again with no cache and fails unless the image is
+identical.
+
+## Encrypt with Varydn Cipher
+
+```bash
+gem install ./varydn-cipher-0.7.0.gem          # Ruby 3.2 or later
+npm install ./varydn-cipher-0.7.0.tgz          # Node 20 or later
+```
+
+```ruby
+cipher = Varydn::Cipher.new(
+  roots: { "primary" => Varydn::Cipher::RootKey.from_aws_kms(ciphertext_blob: ENV.fetch("VARYDN_WRAPPED_ROOT")) },
+  service: "billing",
+  reporter: Varydn::Cipher::UsageReporter.new(token: ENV.fetch("VARYDN_PROJECT_TOKEN"))
+)
+stored = cipher.encrypt("customer.email", "ada@example.com", tenant: "acme")
+cipher.decrypt_text(stored)
+```
+
+Root keys come from AWS KMS or Cloud KMS. The usage reporter sends counts per
+key, never values, to the console's Keys page.
 
 ## Upload to the console
 
