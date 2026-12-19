@@ -53,7 +53,7 @@ Pick the archive for your platform from the
 | npm package | `varydn-cipher-<version>.tgz` |
 
 ```bash
-VERSION=0.7.1
+VERSION=0.7.2
 TARGET=x86_64-unknown-linux-musl
 BASE=https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$VERSION
 curl -fsSLO "$BASE/varydn-cipher-$VERSION-$TARGET.tar.gz"
@@ -71,7 +71,7 @@ notarized by Apple, so Gatekeeper runs them however they were downloaded.
 On Windows, in PowerShell:
 
 ```powershell
-$Version = "0.7.1"
+$Version = "0.7.2"
 $Base = "https://github.com/h0m1c1de/varydn-cipher-releases/releases/download/v$Version"
 Invoke-WebRequest "$Base/varydn-cipher-$Version-x86_64-pc-windows-gnu.zip" -OutFile varydn-cipher.zip
 (Get-FileHash varydn-cipher.zip -Algorithm SHA256).Hash   # compare with SHA256SUMS
@@ -133,6 +133,7 @@ old value is still in the history.
 ```bash
 varydn-cipher harden                # a diff: base images pinned by digest, root dropped
 varydn-cipher harden --write        # or change the Dockerfile in place
+                                    # run it again to move old pins to today's images
 varydn-cipher harden --new          # write a distroless multi-stage Dockerfile (Go, Rust, Node, Python)
 ```
 
@@ -154,8 +155,8 @@ identical.
 ## Encrypt with Varydn Cipher
 
 ```bash
-gem install ./varydn-cipher-0.7.1.gem          # Ruby 3.2 or later
-npm install ./varydn-cipher-0.7.1.tgz          # Node 20 or later
+gem install ./varydn-cipher-0.7.2.gem          # Ruby 3.2 or later
+npm install ./varydn-cipher-0.7.2.tgz          # Node 20 or later
 ```
 
 ```ruby
